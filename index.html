@@ -728,6 +728,11 @@
   .report-caveat{background:#f7f6f3;border-left:4px solid #1b2a4a;padding:14px 16px;border-radius:0 8px 8px 0;line-height:1.6;color:#454b53}
   .report-caveat p{margin:0 0 8px}.report-caveat p:last-child{margin-bottom:0}
   @media(max-width:520px){.report-section{padding:18px}.area-report-head{align-items:flex-start}}
+
+  .quiz-context{margin:8px 0 18px;color:var(--ink-soft);font-size:14px;line-height:1.55}
+  .competency-block{margin:12px 0 16px;padding:12px 14px;background:#f1f3f6;border-radius:8px;color:#38424d;font-size:13px}
+  .competency-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .competency-chip{display:inline-block;padding:4px 9px;border:1px solid #d7dce3;border-radius:14px;background:#fff;color:#263b57;font-size:12px}
 </style>
 </head>
 <body>
@@ -760,7 +765,7 @@
         </button>
       </div>
 
-      <p class="meta-line">Score each statement against the last few weeks: 1 = strongly disagree · 5 = strongly agree.</p>
+      <p class="meta-line">Use a frequency scale, not an agreement scale. Manager track: think about your own behaviour in the past four weeks. Organisation track: think about managers over the past 12 months; for infrequent events, use the most recent example you observed.</p>
       <div class="share-tools" aria-label="Share this diagnostic">
         <span>Useful for another leader?</span>
         <button class="share-link" type="button" onclick="shareDiagnostic()">Share this diagnostic</button>
@@ -771,6 +776,7 @@
     <!-- SCREEN 2: QUIZ -->
     <section class="screen" id="screen-quiz">
       <div class="stepper" id="stepper"></div>
+      <p class="quiz-context" id="quiz-context" aria-live="polite"></p>
       <div id="quiz-body"></div>
       <div class="nav-row">
         <button class="btn ghost" id="btn-back" onclick="goBack()">← Back</button>
@@ -784,7 +790,7 @@
       <div class="lead-intro">
         <p class="kicker">Your first insight</p>
         <h2>Your TRUST leadership profile is ready.</h2>
-        <p>Here is the pattern that needs attention first. Enter your details to unlock the complete five-dimension report and receive a copy by email.</p>
+        <p>Your detailed answer-by-answer interpretation will appear on the results page. Enter your details to continue and email yourself a score summary.</p>
       </div>
 
       <div class="result-preview" aria-label="Result preview">
@@ -988,61 +994,61 @@ const SHIFTS = [
 const QUESTIONS = {
   manager: {
     transform: [
-      "I still do a large part of my team's day-to-day work myself.",
-      "I feel more comfortable producing results than developing people.",
-      "My value to the team comes mainly from what I personally get done."
+      "I completed work myself that someone on my team could have handled.",
+      "I spent more time completing my own work than coaching or developing a team member.",
+      "In one-to-ones, I focused more on task status than on developing the person's capability."
     ],
     release: [
-      "I redo or heavily edit my team's work before it goes out.",
-      "I find it hard to hand off a task without checking it constantly.",
-      "My team brings me decisions they could make themselves."
+      "I redid or heavily edited a team member's work before it went out.",
+      "I checked delegated work more often than the agreed check-in points.",
+      "Team members escalated decisions to me that they could have made within their role."
     ],
     unmask: [
-      "I avoid saying \"I don't know\" in front of my team.",
-      "I feel I need to have an answer ready for every question.",
-      "I rarely admit a mistake to the people I manage."
+      "I held back from telling my team that I was unsure or did not know the answer.",
+      "I gave an answer before acknowledging uncertainty or asking what others already knew.",
+      "I avoided admitting a mistake to the people I manage."
     ],
     safety: [
-      "People on my team hesitate before flagging problems to me.",
-      "Mistakes on my team tend to get hidden rather than raised early.",
-      "My team is quieter in meetings than I'd like them to be."
+      "A problem was raised to me only after it had become harder to resolve.",
+      "After a mistake, the focus was on who was at fault rather than what the team could learn.",
+      "In meetings, I moved on without inviting input from people who had not yet spoken."
     ],
     transfer: [
-      "Work slows down noticeably when I'm away.",
-      "I'm the only one who knows how certain things get done.",
-      "My team needs my check-ins for things to keep moving."
+      "Work slowed or waited for my input when I was unavailable.",
+      "Someone needed my help to access knowledge that only I had.",
+      "I had to check in repeatedly for work to keep moving."
     ]
   },
   org: {
     transform: [
-      "Newly promoted managers here are expected to keep doing their old job on top of managing.",
-      "We promote based on individual output more than people-development ability.",
-      "New managers get little to no support making the shift from doer to leader."
+      "Newly promoted managers kept their previous workload while taking on management responsibilities.",
+      "In promotion decisions I observed, individual output outweighed evidence of people-development ability.",
+      "Manager check-ins focused more on current output than on developing people-leadership capability."
     ],
     release: [
-      "Managers here often redo their team's work rather than coach it.",
-      "Decisions get escalated upward even when the team could make the call.",
-      "Our managers find it hard to delegate meaningfully."
+      "Managers redid team members' work instead of coaching the people responsible.",
+      "Decisions that teams could make within their roles were escalated upward.",
+      "Managers delegated tasks without giving teams clear outcomes, authority or decision boundaries."
     ],
     unmask: [
-      "Managers here feel pressure to always appear certain.",
-      "Admitting \"I don't know\" is seen as a weakness in our culture.",
-      "Leaders rarely model uncertainty or vulnerability openly."
+      "When managers were uncertain, they gave an answer as if they were sure.",
+      "Managers who said they did not know or asked for help were treated as less capable.",
+      "When leaders made mistakes, they acknowledged them only after someone else raised the issue."
     ],
     safety: [
-      "Mistakes tend to surface late, or not at all, in our organisation.",
-      "Employees hesitate to raise problems to their manager.",
-      "Silence is common when leaders ask for input in meetings."
+      "Concerns reached leaders only after they had become harder to resolve.",
+      "After mistakes, the focus was on blame rather than what teams could learn.",
+      "Leaders moved meetings on without inviting input from people who had not yet spoken."
     ],
     transfer: [
-      "Several teams would stall badly if their manager took two weeks off.",
-      "Critical knowledge is concentrated in a few individuals.",
-      "We lack a clear way to develop the next layer of leaders."
+      "Work slowed when a manager was absent.",
+      "Teams depended on one or two people for critical know-how.",
+      "Potential successors rarely received stretch assignments, mentoring or ownership to prepare for bigger roles."
     ]
   }
 };
 
-const SCALE_LABELS = ["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
+const SCALE_LABELS = ["Never","Rarely","Sometimes","Frequently","Almost always"];
 
 /* ---------- State ---------- */
 let track = null;
@@ -1083,6 +1089,10 @@ function renderStepper(){
 
 function renderStep(){
   renderStepper();
+  const context = document.getElementById('quiz-context');
+  context.textContent = track === 'manager'
+    ? "Think about your own behaviour during the past four weeks. Rate how often each situation occurred."
+    : "Think about patterns across managers during the past 12 months. For infrequent events, use the most recent example you observed.";
   const shift = SHIFTS[stepIndex];
   const qs = QUESTIONS[track][shift.key];
   const body = document.getElementById('quiz-body');
@@ -1103,7 +1113,7 @@ function renderStep(){
       html += `<label><input type="radio" name="${groupName}" value="${v}" ${checked}
         onchange="setAnswer('${shift.key}',${qi},${v})"><span class="n">${v}</span></label>`;
     }
-    html += `</div><div class="scale-caption"><span>Strongly disagree</span><span>Strongly agree</span></div></fieldset>`;
+    html += `</div><div class="scale-caption"><span>Never</span><span>Almost always</span></div></fieldset>`;
   });
 
   body.innerHTML = html;
@@ -1271,14 +1281,19 @@ async function submitLead(event){
   }
 }
 
+const TRUST_COMPETENCIES = {
+  transform: ["Self-awareness","Self-management","Ownership and accountability","Learning agility","Leadership transition"],
+  release: ["Delegation","Coaching","Empowerment","Decision-making","Accountability"],
+  unmask: ["Communication","Active listening","Feedback","Candour","Openness to learning"],
+  safety: ["Psychological safety","Inclusive communication","Speaking up","Empathy","Constructive challenge"],
+  transfer: ["Coaching and mentoring","Knowledge sharing","Talent development and succession","Systems thinking"]
+};
+
 const ITEM_INSIGHTS = {
   transform: [
     {title:"Role transition and workload", gap:"Time may still be absorbed by hands-on delivery, leaving less capacity for planning, feedback and people development.", orgGap:"New managers may be expected to keep their former workload while taking on management, limiting time to lead.", strength:"This challenge may be less pronounced: leadership time may be less crowded by day-to-day delivery."},
     {title:"Developing people", gap:"The response may point to a stronger comfort with producing work than growing other people's capability.", orgGap:"Promotion or recognition may still reward individual output more than the ability to develop people.", strength:"People development may already receive meaningful attention alongside delivery."},
-    {title:"Leadership identity and support", gap:"A manager's sense of contribution may still be tied mainly to personal output, making it harder to measure success through team growth.", orgGap:"The organisation may need to give new managers clearer support and expectations as they move from specialist to leader.", strength:"The manager may already see value in enabling the team, or the organisation may provide some support for the transition."}
-  ],
-  release: [
-    {title:"Rework and rescuing", gap:"Taking work back or heavily editing it can reduce ownership and keep quality dependent on the manager.", orgGap:"Managers may be solving or correcting work themselves instead of coaching people through the standard expected.", strength:"Managers may be allowing the team to complete work and learn, with less tendency to take it back."},
+    {title:"Development-focused conversations", gap:"One-to-ones may focus on immediate task status, leaving less time for feedback, learning and capability growth.", orgGap:"Manager check-ins may prioritise current output over developing people-leadership capability.", strength:"Check-ins may already include development and learning, not just task updates."},
     {title:"Delegation and decision space", gap:"Frequent checking or upward escalation may signal that delegated work does not yet have clear boundaries or enough trust.", orgGap:"Decision rights may be unclear, so work that teams could handle is pushed upward.", strength:"There may be room for people to act with less checking or escalation."},
     {title:"Meaningful ownership", gap:"Delegation may be happening without enough authority, clarity or follow-through for people to own the outcome.", orgGap:"Managers may need support to delegate outcomes rather than only tasks.", strength:"People may already receive meaningful responsibility, not just extra tasks."}
   ],
@@ -1337,21 +1352,22 @@ function buildInterpretationReport(scores, priorityCluster){
     }).join("");
     let areaSummary;
     if(gapCount && strengthCount) areaSummary = "Your answers point to a mixed picture: " + gapCount + " possible concern signal(s), " + strengthCount + " possible strength signal(s), and " + unclearCount + " neutral response(s).";
-    else if(gapCount) areaSummary = "You agreed or strongly agreed with " + gapCount + " statement(s) in this area. The specific responses below show which behaviours may deserve attention.";
-    else if(strengthCount) areaSummary = "You disagreed or strongly disagreed with " + strengthCount + " challenge statement(s). These may be relative strengths to build on.";
+    else if(gapCount) areaSummary = "You rated " + gapCount + " statement(s) Frequently or Almost always in this area. The specific responses below show which behaviours may deserve attention.";
+    else if(strengthCount) areaSummary = "You rated " + strengthCount + " challenge statement(s) Never or Rarely. These may be relative strengths to build on.";
     else areaSummary = "Your answers here were neutral. The score does not clearly identify a concern or strength without a concrete example.";
-    return '<section class="area-report"><div class="area-report-head"><h3>' + escapeReportHtml(area.name) + ' <span class="sub">— ' + escapeReportHtml(area.sub) + '</span></h3><span class="area-score">' + area.score + '/15</span></div><p class="area-copy">' + escapeReportHtml(areaSummary) + '</p>' + itemsHtml + '</section>';
+    const competencyTags = TRUST_COMPETENCIES[area.key].map(function(name){ return '<span class="competency-chip">' + escapeReportHtml(name) + '</span>'; }).join('');
+    return '<section class="area-report"><div class="area-report-head"><h3>' + escapeReportHtml(area.name) + ' <span class="sub">— ' + escapeReportHtml(area.sub) + '</span></h3><span class="area-score">' + area.score + '/15</span></div><p class="area-copy">' + escapeReportHtml(areaSummary) + '</p><div class="competency-block"><strong>Competencies this area can build</strong><div class="competency-list">' + competencyTags + '</div></div>' + itemsHtml + '</section>';
   }).join("");
 
   let strengthsHtml;
   if(lowSignals.length){
-    strengthsHtml = '<p class="report-lede">These are the specific challenge statements you disagreed with. Treat them as possible strengths to build on, not as confirmed capabilities.</p><ul class="strength-list">' + lowSignals.map(function(item){
+    strengthsHtml = '<p class="report-lede">These are the specific challenge statements you rated Never or Rarely. Treat them as possible strengths to build on, not as confirmed capabilities.</p><ul class="strength-list">' + lowSignals.map(function(item){
       return '<li><strong>' + escapeReportHtml(item.area + " · " + item.title) + ':</strong> ' + escapeReportHtml(item.text) + '</li>';
     }).join("") + '</ul>';
   }else{
     const lowest = Math.min(...scores.map(s => s.score));
     const leastAreas = scores.filter(s => s.score === lowest).map(s => s.name);
-    strengthsHtml = '<p class="report-lede">None of the individual answers was rated 1 or 2, so this response does not show a clear item-level strength signal. The least elevated category score is ' + escapeReportHtml(leastAreas.join(", ")) + ' (' + lowest + '/15). These may be relative strengths compared with the higher scores, but the result does not confirm that they are strong capabilities.</p>';
+    strengthsHtml = '<p class="report-lede">None of the individual answers was rated Never or Rarely, so this response does not show a clear item-level strength signal. The least elevated category score is ' + escapeReportHtml(leastAreas.join(", ")) + ' (' + lowest + '/15). These may be relative strengths compared with the higher scores, but the result does not confirm that they are strong capabilities.</p>';
   }
 
   const priorityNames = priorityCluster.map(s => s.name).join(", ");
@@ -1361,7 +1377,7 @@ function buildInterpretationReport(scores, priorityCluster){
   const gapLead = priorityCluster.length > 1
     ? "Your highest category scores are within one point of each other (" + escapeReportHtml(priorityNames) + "). Treat them as a shared set of priorities rather than a definitive ranking."
     : escapeReportHtml(priorityNames) + " is at least two points above the next category, so it is the clearest score signal in this snapshot.";
-  return '<section class="report-section"><h2>What your answers may be showing</h2><p class="report-lede">Each statement describes a possible challenge. A 4 or 5 means you agreed with that challenge; a 1 or 2 suggests it may be less present. Scores guide reflection and are not a validated diagnosis.</p><p class="report-caveat">' + gapLead + '</p>' + areaHtml + '</section><section class="report-section"><h2>What appears to be working well</h2>' + strengthsHtml + '</section><section class="report-section"><h2>How to use this result</h2><div class="report-caveat"><p>This result is not conclusive. It is based on the answers selected today and should be treated as a starting point for discussion.</p><p>If the interpretation does not feel accurate, or the scores do not match what you see at work, we should explore recent examples in more depth before choosing a programme or drawing conclusions.</p><p>' + escapeReportHtml(respondentNote) + '</p></div></section>';
+  return '<section class="report-section"><h2>What your answers may be showing</h2><p class="report-lede">Each statement describes a possible challenge. A 4 or 5 means it happened Frequently or Almost always; a 1 or 2 means it happened Rarely or Never. The linked competencies are development targets, not separate competency scores.</p><p class="report-caveat">' + gapLead + '</p>' + areaHtml + '</section><section class="report-section"><h2>What appears to be working well</h2>' + strengthsHtml + '</section><section class="report-section"><h2>How to use this result</h2><div class="report-caveat"><p>AI and digital fluency can be added as a client-selected extension, but these questions do not measure it.</p><p>This result is not conclusive. It is based on the answers selected today and should be treated as a starting point for discussion.</p><p>If the interpretation does not feel accurate, or the scores do not match what you see at work, we should explore recent examples in more depth before choosing a programme or drawing conclusions.</p><p>' + escapeReportHtml(respondentNote) + '</p></div></section>';
 }
 
 function showResults(){
