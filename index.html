@@ -1223,11 +1223,6 @@ async function submitLead(event){
   if(!form.reportValidity()) return;
   if(!currentResult) currentResult = calculateResult();
 
-  if(!CONFIG.leadEndpoint){
-    status.textContent = 'Email delivery is being connected. Please try again shortly.';
-    return;
-  }
-
   const formData = new FormData(form);
   const campaign = getCampaignData();
   const scoreMap = Object.fromEntries(currentResult.scores.map(s => [s.key, s.score]));
@@ -1264,7 +1259,11 @@ async function submitLead(event){
   submitButton.textContent = 'Preparing your score summary…';
   status.textContent = '';
 
+  // Render results locally first so email delivery cannot block the report.
+  showResults();
+
   try{
+    if(!CONFIG.leadEndpoint) throw new Error('Email delivery is not configured');
     const payload = new URLSearchParams();
     Object.entries(leadProfile).forEach(([key,value]) => payload.append(key, String(value ?? '')));
     await fetch(CONFIG.leadEndpoint, {
@@ -1272,9 +1271,16 @@ async function submitLead(event){
       mode:'no-cors',
       body:payload
     });
-    showResults();
+    const emailNote = document.getElementById('result-email-note');
+    if(emailNote && leadProfile?.email){
+      emailNote.textContent = `Your detailed answer-by-answer report is shown below. The score-summary request was submitted for ${leadProfile.email}; check your spam or promotions folder if it does not arrive.`;
+    }
   }catch(error){
-    status.textContent = 'We could not send your report. Please check your connection and try again.';
+    const emailNote = document.getElementById('result-email-note');
+    if(emailNote){
+      emailNote.textContent = 'Your detailed answer-by-answer report is shown below, but the email score summary could not be submitted. Please try again later or contact Beejuve if you need the summary by email.';
+      emailNote.classList.add('show');
+    }
   }finally{
     submitButton.disabled = false;
     submitButton.textContent = 'Show detailed results & email score summary →';
@@ -1417,7 +1423,7 @@ function showResults(){
 
   const emailNote = document.getElementById('result-email-note');
   if(leadProfile?.email){
-    emailNote.textContent = `Your score summary has been sent to ${leadProfile.email}. The detailed answer-by-answer interpretation and relative strengths are shown below. Please check your spam or promotions folder if the email does not arrive within a few minutes.`;
+    emailNote.textContent = `Your detailed answer-by-answer report is shown below. Your score-summary request is being submitted for ${leadProfile.email}.`;
     emailNote.classList.add('show');
   } else {
     emailNote.classList.remove('show');
