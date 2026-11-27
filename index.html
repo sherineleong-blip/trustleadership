@@ -746,7 +746,7 @@
       <p class="company-line">Beejuve — an HRDC-accredited leadership training company, built on the TRUST Framework.</p>
       <p class="kicker">A 3-minute gap check</p>
       <h1 class="headline">Find the gap that's quietly costing you your best people.</h1>
-      <p class="lede">Fifteen short statements, five-point scale. See your first insight immediately, then receive your complete personalised TRUST report by email.</p>
+      <p class="lede">Fifteen statements, each rated on a five-point scale. After you complete the check, review an answer-by-answer explanation of possible gaps and relative strengths. A score summary will be sent by email.</p>
       <p class="tagline">"It's not about doing more. It's about trusting more."</p>
 
       <div class="track-choice">
@@ -851,7 +851,7 @@
 
         <div class="form-actions">
           <button class="btn ghost" type="button" onclick="returnToQuiz()">← Review answers</button>
-          <button class="btn" id="lead-submit" type="submit">Show &amp; email my full results →</button>
+          <button class="btn" id="lead-submit" type="submit">Show detailed results &amp; email score summary →</button>
         </div>
         <p class="form-status" id="lead-status" role="status" aria-live="polite"></p>
       </form>
@@ -1251,7 +1251,7 @@ async function submitLead(event){
   };
 
   submitButton.disabled = true;
-  submitButton.textContent = 'Preparing your report…';
+  submitButton.textContent = 'Preparing your score summary…';
   status.textContent = '';
 
   try{
@@ -1267,7 +1267,7 @@ async function submitLead(event){
     status.textContent = 'We could not send your report. Please check your connection and try again.';
   }finally{
     submitButton.disabled = false;
-    submitButton.textContent = 'Show & email my full results →';
+    submitButton.textContent = 'Show detailed results & email score summary →';
   }
 }
 
@@ -1401,7 +1401,7 @@ function showResults(){
 
   const emailNote = document.getElementById('result-email-note');
   if(leadProfile?.email){
-    emailNote.textContent = `Your personalised report has been sent to ${leadProfile.email}. Please check your spam or promotions folder if it does not arrive within a few minutes.`;
+    emailNote.textContent = `Your score summary has been sent to ${leadProfile.email}. The detailed answer-by-answer interpretation and relative strengths are shown below. Please check your spam or promotions folder if the email does not arrive within a few minutes.`;
     emailNote.classList.add('show');
   } else {
     emailNote.classList.remove('show');
