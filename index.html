@@ -703,6 +703,31 @@
     .result-preview,.form-grid{grid-template-columns:1fr;}
     .lead-form{padding:22px 20px;}
   }
+
+  .interpretation-report{display:grid;gap:20px;margin:28px 0}
+  .report-section{background:#fff;border:1px solid #e4e1da;border-radius:14px;padding:22px}
+  .report-section h2{margin:0 0 8px;color:#1b2a4a;font-family:Georgia,serif;font-size:25px;font-weight:500}
+  .report-section .report-lede{margin:0 0 18px;color:#5b6169;line-height:1.6}
+  .area-report{border-top:1px solid #e4e1da;padding-top:18px;margin-top:18px}
+  .area-report:first-child{border-top:0;padding-top:0;margin-top:0}
+  .area-report-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .area-report-head h3{margin:0;color:#1b2a4a;font-size:19px}
+  .area-score{white-space:nowrap;font-weight:700;color:#1b2a4a}
+  .area-copy{margin:6px 0 12px;color:#5b6169;line-height:1.55}
+  .item-report{border-left:3px solid #b8860b;background:#f8f7f4;padding:12px 14px;margin:10px 0;border-radius:0 8px 8px 0}
+  .item-report.possible-strength{border-color:#3c7666}
+  .item-report.unclear{border-color:#92969c}
+  .item-report-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:14px}
+  .item-status{font-size:12px;font-weight:700;color:#6a5011}
+  .possible-strength .item-status{color:#276251}
+  .unclear .item-status{color:#5b6169}
+  .item-question{margin:8px 0 4px;font-weight:600;color:#25292d}
+  .item-meaning{margin:0;color:#555d65;line-height:1.55;font-size:14px}
+  .strength-list{margin:0;padding-left:20px}
+  .strength-list li{margin:9px 0;color:#343a40;line-height:1.55}
+  .report-caveat{background:#f7f6f3;border-left:4px solid #1b2a4a;padding:14px 16px;border-radius:0 8px 8px 0;line-height:1.6;color:#454b53}
+  .report-caveat p{margin:0 0 8px}.report-caveat p:last-child{margin-bottom:0}
+  @media(max-width:520px){.report-section{padding:18px}.area-report-head{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -845,6 +870,7 @@
       <div class="bars" id="bars"></div>
 
       <div class="gap-card" id="gap-card"></div>
+      <div class="interpretation-report" id="interpretation-report"></div>
 
       <div class="cta-row">
         <button class="btn ghost" onclick="retake()">Retake the check</button>
@@ -1143,13 +1169,15 @@ function calculateResult(){
   const scores = SHIFTS.map(s => ({...s, score: shiftScore(s.key)}));
   const total = scores.reduce((a,s) => a + s.score, 0);
   const primary = scores.reduce((max, s) => s.score > max.score ? s : max, scores[0]);
+  const highest = Math.max(...scores.map(s => s.score));
+  const priorityCluster = scores.filter(s => highest - s.score <= 1);
   const band = totalBand(total);
-  return {scores, total, primary, band};
+  return {scores, total, primary, priorityCluster, band};
 }
 
 function showLeadCapture(){
   currentResult = calculateResult();
-  document.getElementById('preview-gap').textContent = currentResult.primary.name;
+  document.getElementById('preview-gap').textContent = currentResult.priorityCluster.length > 1 ? currentResult.priorityCluster.map(s => s.name).join(' + ') : currentResult.primary.name;
   document.getElementById('preview-band').textContent = currentResult.band.label;
   document.getElementById('lead-status').textContent = '';
   showScreen('screen-lead');
@@ -1211,7 +1239,9 @@ async function submitLead(event){
     unmask: scoreMap.unmask,
     safety: scoreMap.safety,
     transfer: scoreMap.transfer,
-    recommendedProgramme: currentResult.primary.programme,
+    itemAnswersJson: JSON.stringify(answers),
+    ...Object.fromEntries(SHIFTS.flatMap(s => answers[s.key].map((value, index) => [s.key + 'Q' + (index + 1), value]))),
+    recommendedProgramme: currentResult.priorityCluster.length > 1 ? 'Multiple close priorities — validate with item-level discussion' : currentResult.primary.programme,
     resultsConsent: formData.get('resultsConsent') === 'on' ? 'Yes' : 'No',
     marketingConsent: formData.get('marketingConsent') === 'on' ? 'Yes' : 'No',
     sourceUrl: window.location.href,
@@ -1241,6 +1271,99 @@ async function submitLead(event){
   }
 }
 
+const ITEM_INSIGHTS = {
+  transform: [
+    {title:"Role transition and workload", gap:"Time may still be absorbed by hands-on delivery, leaving less capacity for planning, feedback and people development.", orgGap:"New managers may be expected to keep their former workload while taking on management, limiting time to lead.", strength:"This challenge may be less pronounced: leadership time may be less crowded by day-to-day delivery."},
+    {title:"Developing people", gap:"The response may point to a stronger comfort with producing work than growing other people's capability.", orgGap:"Promotion or recognition may still reward individual output more than the ability to develop people.", strength:"People development may already receive meaningful attention alongside delivery."},
+    {title:"Leadership identity and support", gap:"A manager's sense of contribution may still be tied mainly to personal output, making it harder to measure success through team growth.", orgGap:"The organisation may need to give new managers clearer support and expectations as they move from specialist to leader.", strength:"The manager may already see value in enabling the team, or the organisation may provide some support for the transition."}
+  ],
+  release: [
+    {title:"Rework and rescuing", gap:"Taking work back or heavily editing it can reduce ownership and keep quality dependent on the manager.", orgGap:"Managers may be solving or correcting work themselves instead of coaching people through the standard expected.", strength:"Managers may be allowing the team to complete work and learn, with less tendency to take it back."},
+    {title:"Delegation and decision space", gap:"Frequent checking or upward escalation may signal that delegated work does not yet have clear boundaries or enough trust.", orgGap:"Decision rights may be unclear, so work that teams could handle is pushed upward.", strength:"There may be room for people to act with less checking or escalation."},
+    {title:"Meaningful ownership", gap:"Delegation may be happening without enough authority, clarity or follow-through for people to own the outcome.", orgGap:"Managers may need support to delegate outcomes rather than only tasks.", strength:"People may already receive meaningful responsibility, not just extra tasks."}
+  ],
+  unmask: [
+    {title:"Permission to be uncertain", gap:"The manager may find it difficult to say what they do not know, which can make questions and learning feel risky.", orgGap:"The culture may make it harder for managers to acknowledge uncertainty openly.", strength:"The manager may feel more able to be candid about uncertainty."},
+    {title:"Pressure to have every answer", gap:"A strong need to have an answer ready can create pressure to solve quickly instead of asking, listening or learning with the team.", orgGap:"The organisation may reward certainty more than thoughtful questions and learning.", strength:"There may be more room to pause, ask questions and work through uncertainty."},
+    {title:"Owning mistakes and vulnerability", gap:"Admitting mistakes may feel difficult, which can limit repair, learning and trust after something goes wrong.", orgGap:"Leaders may not yet model enough openness about mistakes or uncertainty for others to follow.", strength:"The manager may already be willing to own mistakes and model learning."}
+  ],
+  safety: [
+    {title:"Raising concerns early", gap:"People may hesitate before raising risks or problems, so leaders may hear about them only after they have grown.", orgGap:"Employees may not yet feel able to raise concerns directly with managers.", strength:"People may be more willing to flag concerns early."},
+    {title:"Learning from mistakes", gap:"If mistakes are hidden or raised late, the team may lose chances to correct problems and learn before they recur.", orgGap:"The organisation may need stronger routines for surfacing errors early and discussing them without blame.", strength:"Mistakes may be surfaced early enough to support correction and learning."},
+    {title:"Voice in meetings", gap:"Quiet meetings may mean some people are not contributing ideas, questions or dissenting views.", orgGap:"Leaders may not be consistently drawing out input across the organisation.", strength:"People may feel more able to contribute when leaders ask for input."}
+  ],
+  transfer: [
+    {title:"Continuity when the manager is away", gap:"Work may slow when the manager is absent, leaving a continuity or decision-coverage risk.", orgGap:"Some teams may depend too heavily on their manager to keep work moving.", strength:"Work may continue with less disruption when a manager is away."},
+    {title:"Knowledge sharing", gap:"Critical know-how may sit with one person, creating a single point of failure and limiting team flexibility.", orgGap:"Important processes or customer knowledge may not be shared widely enough.", strength:"Knowledge may already be shared across more than one person."},
+    {title:"Team independence and next-level leaders", gap:"Frequent manager check-ins or a thin leadership bench may make it difficult to scale work and prepare future leaders.", orgGap:"The organisation may need clearer development pathways and routines that help teams operate without constant manager intervention.", strength:"The team may have routines, backup capability or emerging leaders that reduce dependence on one person."}
+  ]
+};
+
+function escapeReportHtml(value){
+  return String(value).replace(/[&<>"']/g, function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+
+function buildInterpretationReport(scores, priorityCluster){
+  const isOrg = track === 'org';
+  const ordered = [...scores].sort((a,b) => b.score - a.score);
+  const lowSignals = [];
+  const areaHtml = ordered.map(function(area){
+    const qs = QUESTIONS[track][area.key];
+    let gapCount = 0, strengthCount = 0, unclearCount = 0;
+    const itemsHtml = qs.map(function(question,index){
+      const value = answers[area.key][index];
+      const insight = ITEM_INSIGHTS[area.key][index];
+      let className, status, meaning;
+      if(value >= 4){
+        gapCount++;
+        className = "item-report";
+        status = "Possible gap signal · " + SCALE_LABELS[value-1] + " (" + value + "/5)";
+        meaning = isOrg ? insight.orgGap : insight.gap;
+      }else if(value <= 2){
+        strengthCount++;
+        className = "item-report possible-strength";
+        status = "Possible strength · " + SCALE_LABELS[value-1] + " (" + value + "/5)";
+        meaning = insight.strength;
+        lowSignals.push({area:area.name, title:insight.title, text:insight.strength});
+      }else{
+        unclearCount++;
+        className = "item-report unclear";
+        status = "Unclear or mixed signal · Neutral (3/5)";
+        meaning = "This answer does not strongly indicate either a concern or a relative strength. A recent example would help clarify it.";
+      }
+      return '<div class="' + className + '"><div class="item-report-top"><strong>' + escapeReportHtml(insight.title) + '</strong><span class="item-status">' + escapeReportHtml(status) + '</span></div><p class="item-question">"' + escapeReportHtml(question) + '"</p><p class="item-meaning">' + escapeReportHtml(meaning) + '</p></div>';
+    }).join("");
+    let areaSummary;
+    if(gapCount && strengthCount) areaSummary = "Your answers point to a mixed picture: " + gapCount + " possible concern signal(s), " + strengthCount + " possible strength signal(s), and " + unclearCount + " neutral response(s).";
+    else if(gapCount) areaSummary = "You agreed or strongly agreed with " + gapCount + " statement(s) in this area. The specific responses below show which behaviours may deserve attention.";
+    else if(strengthCount) areaSummary = "You disagreed or strongly disagreed with " + strengthCount + " challenge statement(s). These may be relative strengths to build on.";
+    else areaSummary = "Your answers here were neutral. The score does not clearly identify a concern or strength without a concrete example.";
+    return '<section class="area-report"><div class="area-report-head"><h3>' + escapeReportHtml(area.name) + ' <span class="sub">— ' + escapeReportHtml(area.sub) + '</span></h3><span class="area-score">' + area.score + '/15</span></div><p class="area-copy">' + escapeReportHtml(areaSummary) + '</p>' + itemsHtml + '</section>';
+  }).join("");
+
+  let strengthsHtml;
+  if(lowSignals.length){
+    strengthsHtml = '<p class="report-lede">These are the specific challenge statements you disagreed with. Treat them as possible strengths to build on, not as confirmed capabilities.</p><ul class="strength-list">' + lowSignals.map(function(item){
+      return '<li><strong>' + escapeReportHtml(item.area + " · " + item.title) + ':</strong> ' + escapeReportHtml(item.text) + '</li>';
+    }).join("") + '</ul>';
+  }else{
+    const lowest = Math.min(...scores.map(s => s.score));
+    const leastAreas = scores.filter(s => s.score === lowest).map(s => s.name);
+    strengthsHtml = '<p class="report-lede">None of the individual answers was rated 1 or 2, so this response does not show a clear item-level strength signal. The least elevated category score is ' + escapeReportHtml(leastAreas.join(", ")) + ' (' + lowest + '/15). These may be relative strengths compared with the higher scores, but the result does not confirm that they are strong capabilities.</p>';
+  }
+
+  const priorityNames = priorityCluster.map(s => s.name).join(", ");
+  const respondentNote = isOrg
+    ? "For the organisation track, this reflects one respondent's view. It is not a complete organisational finding; compare it with other leaders' and employees' experiences."
+    : "For the manager track, this is a self-reflection rather than a 360-degree assessment. Team feedback or workplace examples may confirm or challenge the pattern.";
+  const gapLead = priorityCluster.length > 1
+    ? "Your highest category scores are within one point of each other (" + escapeReportHtml(priorityNames) + "). Treat them as a shared set of priorities rather than a definitive ranking."
+    : escapeReportHtml(priorityNames) + " is at least two points above the next category, so it is the clearest score signal in this snapshot.";
+  return '<section class="report-section"><h2>What your answers may be showing</h2><p class="report-lede">Each statement describes a possible challenge. A 4 or 5 means you agreed with that challenge; a 1 or 2 suggests it may be less present. Scores guide reflection and are not a validated diagnosis.</p><p class="report-caveat">' + gapLead + '</p>' + areaHtml + '</section><section class="report-section"><h2>What appears to be working well</h2>' + strengthsHtml + '</section><section class="report-section"><h2>How to use this result</h2><div class="report-caveat"><p>This result is not conclusive. It is based on the answers selected today and should be treated as a starting point for discussion.</p><p>If the interpretation does not feel accurate, or the scores do not match what you see at work, we should explore recent examples in more depth before choosing a programme or drawing conclusions.</p><p>' + escapeReportHtml(respondentNote) + '</p></div></section>';
+}
+
 function showResults(){
   if(!currentResult) currentResult = calculateResult();
   const {scores,total,primary,band} = currentResult;
@@ -1263,13 +1386,15 @@ function showResults(){
   }).join('');
 
   const gapCard = document.getElementById('gap-card');
-  const subjectWord = track === 'manager' ? 'you' : 'this organisation';
-  gapCard.innerHTML = `
-    <p class="eyebrow-line">Biggest gap: ${primary.name}</p>
-    <h3>${primary.trap}</h3>
-    <p>That's the pattern showing up most for ${subjectWord} right now — the ${primary.name.toLowerCase()} shift (${primary.sub}).</p>
-    <div class="rec"><b>Recommended next step:</b> ${primary.programme}. ${primary.why}</div>
-  `;
+  const subjectWord = track === 'manager' ? 'your answers' : 'this respondent’s view of the organisation';
+  const priorityNames = currentResult.priorityCluster.map(s => s.name).join(', ');
+  if(currentResult.priorityCluster.length > 1){
+    const options = currentResult.priorityCluster.map(s => '<li><strong>' + escapeReportHtml(s.name) + ':</strong> ' + escapeReportHtml(s.programme) + '</li>').join('');
+    gapCard.innerHTML = '<p class="eyebrow-line">Shared priority signals: ' + escapeReportHtml(priorityNames) + '</p><h3>The top scores are close, so there is no single clear winner.</h3><p>These are the areas most visible in ' + subjectWord + '. The item-by-item detail below shows which behaviours were agreed with and which may be relative strengths.</p><div class="rec"><b>Possible programme starting points to explore:</b><ul>' + options + '</ul><p>Use the answer-level signals and a short discovery conversation to decide where to begin.</p></div>';
+  }else{
+    gapCard.innerHTML = '<p class="eyebrow-line">Clearest gap signal: ' + escapeReportHtml(primary.name) + '</p><h3>' + escapeReportHtml(primary.trap) + '</h3><p>This is the clearest score signal in ' + subjectWord + ' right now — the ' + escapeReportHtml(primary.name.toLowerCase()) + ' shift (' + escapeReportHtml(primary.sub) + '). Check the item-level detail below to see which behaviour drove it.</p><div class="rec"><b>Possible next step:</b> ' + escapeReportHtml(primary.programme) + '. ' + escapeReportHtml(primary.why) + '</div>';
+  }
+  document.getElementById('interpretation-report').innerHTML = buildInterpretationReport(scores, currentResult.priorityCluster);
 
   const waMsg = encodeURIComponent(`Hi Sherine, I just did the TRUST gap check (${primary.name} came out as my biggest gap, ${total}/75 overall) and I'd like to book a 30-minute call.`);
   document.getElementById('whatsapp-cta').href = `https://wa.me/60149303591?text=${waMsg}`;
