@@ -1282,17 +1282,17 @@ async function submitLead(event){
     });
     const emailNote = document.getElementById('result-email-note');
     if(emailNote && leadProfile?.email){
-      emailNote.textContent = `Your detailed answer-by-answer report is shown below. The score-summary request was submitted for ${leadProfile.email}; check your spam or promotions folder if it does not arrive.`;
+      emailNote.textContent = copy('emailSent',{email:leadProfile.email});
     }
   }catch(error){
     const emailNote = document.getElementById('result-email-note');
     if(emailNote){
-      emailNote.textContent = 'Your detailed answer-by-answer report is shown below, but the email score summary could not be submitted. Please try again later or contact Beejuve if you need the summary by email.';
+      emailNote.textContent = copy('emailFailed');
       emailNote.classList.add('show');
     }
   }finally{
     submitButton.disabled = false;
-    submitButton.textContent = 'Show detailed results & email score summary →';
+    submitButton.textContent = LOCALE_COPY[uiLanguage].submit;
   }
 }
 
@@ -1620,17 +1620,17 @@ const LOCALE_COPY = {
 const LOCALE_QUESTIONS = {
  ms:{
   manager:{
-   transform:["我完成了团队成员也能做的工作。","我花更多时间做自己的工作，而不是帮助团队成长。","一对一谈话时，我更多讨论任务，而不是对方的成长。"],
-   release:["我在团队成员交付工作前，重新修改了他们的成果。","我检查被委派的工作，比原先约定的次数更多。","团队成员把本来可以自己决定的事情交给我决定。"],
-   unmask:["我没有告诉团队自己不确定或不知道答案。","我没有先问其他人知道什么，就直接给出答案。","我没有向团队承认自己的错误。"],
-   safety:["我收到问题时，问题已经变得更难解决。","发生错误后，我们更关注责任归属，而不是从中学习。","开会时，我没有邀请较安静的成员发言就继续了。"],
-   transfer:["我不在时，工作停下来等我。","别人需要我才能找到只有我知道的资料。","我必须不断跟进，工作才会继续。"]},
+   transform:["Saya membuat kerja yang boleh dibuat oleh ahli pasukan saya.","Saya lebih banyak membuat kerja sendiri daripada membantu pasukan berkembang.","Dalam perbualan satu dengan satu, saya lebih banyak bercakap tentang tugasan daripada perkembangan seseorang."],
+   release:["Saya mengubah kerja ahli pasukan sebelum kerja itu dihantar.","Saya memeriksa kerja yang diberi lebih kerap daripada yang dipersetujui.","Ahli pasukan meminta saya membuat keputusan yang sebenarnya boleh mereka buat."],
+   unmask:["Saya tidak memberitahu pasukan apabila saya tidak pasti.","Saya terus menjawab sebelum bertanya apa yang orang lain tahu.","Saya tidak mengaku kesilapan kepada pasukan."],
+   safety:["Saya hanya tahu tentang masalah selepas keadaan menjadi lebih teruk.","Selepas kesilapan, kami lebih fokus pada siapa yang bersalah daripada apa yang boleh dipelajari.","Dalam mesyuarat, saya teruskan tanpa menjemput ahli yang lebih pendiam untuk bercakap."],
+   transfer:["Kerja menunggu saya apabila saya tiada.","Seseorang memerlukan saya untuk mencari maklumat yang hanya saya tahu.","Saya perlu kerap membuat susulan supaya kerja diteruskan."]},
   org:{
-   transform:["新晋经理在学习管理时，仍要负责原来的工作。","晋升时，完成个人工作的表现比培养他人的能力更受重视。","经理会谈更关注工作结果，而不是培养员工。"],
-   release:["经理会重做员工的工作，而不是指导他们。","团队可以自己决定的事情，仍然被上报给上级。","经理分配任务时，没有说明清楚目标、权限或决定范围。"],
-   unmask:["经理不确定时，仍装作知道答案。","说自己不知道或寻求帮助的经理，会被认为能力较差。","领导犯错后，通常要等别人提出才承认。"],
-   safety:["领导收到员工提出的问题时，事情已变得更难处理。","发生错误后，大家更关注责怪，而不是学习。","开会时，领导没有邀请较安静的成员发言就继续了。"],
-   transfer:["经理不在时，工作进度会变慢。","重要知识只掌握在一两个人手中。","很少给潜在接班人机会、指导或责任，让他们准备承担更大角色。"]}},
+   transform:["Pengurus baharu masih membuat kerja lama sambil belajar mengurus.","Kenaikan pangkat lebih menghargai hasil kerja sendiri daripada kebolehan membangunkan orang lain.","Perbualan pengurus lebih fokus pada hasil berbanding perkembangan pekerja."],
+   release:["Pengurus mengubah kerja pekerja dan bukannya membimbing mereka.","Pasukan menaikkan keputusan kepada pengurus walaupun mereka boleh membuat keputusan sendiri.","Pengurus memberi tugasan tanpa matlamat, kuasa atau had keputusan yang jelas."],
+   unmask:["Pengurus berpura-pura yakin apabila mereka sebenarnya tidak pasti.","Pengurus yang meminta bantuan dianggap kurang berkebolehan.","Pemimpin mengaku kesilapan hanya selepas orang lain membangkitkannya."],
+   safety:["Pemimpin hanya tahu tentang masalah selepas keadaan menjadi lebih teruk.","Selepas kesilapan, orang lebih fokus pada menyalahkan daripada belajar.","Pemimpin meneruskan mesyuarat tanpa menjemput orang yang lebih pendiam untuk bercakap."],
+   transfer:["Kerja menjadi perlahan apabila pengurus tiada.","Pengetahuan penting hanya diketahui oleh seorang atau dua orang.","Pengganti berpotensi jarang diberi peluang, bimbingan atau tanggungjawab untuk bersedia memimpin."]}},
  zh:{
   manager:{
    transform:["我亲自完成了团队成员也能完成的工作。","我花更多时间做自己的工作，而不是帮助团队成长。","一对一谈话时，我更多讨论任务，而不是对方的成长。"],
@@ -1737,7 +1737,7 @@ const AREA_NAMES = {
 };
 const BANDS={
  en:["Starting","Building","Needs attention","Priority"],
- ms:["起步","发展中","需要关注","优先处理"],
+ ms:["Permulaan","Sedang berkembang","Perlu perhatian","Keutamaan"],
  zh:["起步","发展中","需要关注","优先处理"]
 };
 let uiLanguage='en';
@@ -1778,7 +1778,8 @@ function applyLanguage(){
   const shareLinks=document.querySelectorAll('#screen-results .share-tools .share-link');if(shareLinks[0])shareLinks[0].textContent=c.shareReport;
   const pos=document.querySelector('#screen-results .positioning');if(pos)pos.hidden=uiLanguage!=='en';
   const note=document.getElementById('language-note');if(note){note.textContent=c.languageNote;note.hidden=uiLanguage==='en';}
-  if(track){renderStep();if(currentResult)showLeadCapture();}
+  if(track&&document.getElementById('screen-quiz').classList.contains('active'))renderStep();
+  if(document.getElementById('screen-lead').classList.contains('active')&&currentResult)showLeadCapture();
   if(document.getElementById('screen-results').classList.contains('active')&&currentResult)showResults();
 }
 function setLanguage(lang){uiLanguage=['en','ms','zh'].includes(lang)?lang:'en';applyLanguage();}
